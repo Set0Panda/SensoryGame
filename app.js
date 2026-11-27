@@ -5,7 +5,7 @@
 (() => {
 
 // ---------------------------------------------------------------- vocabulary
-// k = Fitzgerald Key word type (color): person, verb, noun, desc, social, misc
+// k = Fitzgerald Key word type (colour): person, verb, noun, desc, social, misc
 const VOCAB = [
   { id: 'core', label: 'Core', icon: '⭐', words: [
     { w: 'more', e: '➕', k: 'misc' },   { w: 'stop', e: '✋', k: 'social' },
@@ -31,7 +31,7 @@ const VOCAB = [
 const DEFAULT_K = { food: 'noun', animals: 'noun', things: 'noun', feelings: 'desc', actions: 'verb', core: 'misc' };
 VOCAB.forEach(c => c.words.forEach(w => { w.k = w.k || DEFAULT_K[c.id]; w.cat = c.id; }));
 
-// Mo: the friendly garden creature in Feed Mo. Simple shapes, soft colors, no scary teeth.
+// Mo: the friendly garden creature in Feed Me. Simple shapes, soft colours, no scary teeth.
 const MO_SVG = `<svg class="mo" viewBox="0 0 200 200" role="button" aria-label="Mo">
   <ellipse cx="100" cy="191" rx="62" ry="7" fill="rgba(0,0,0,.08)"/>
   <g class="mo-body">
@@ -85,15 +85,19 @@ const cats = () => VOCAB.filter(c => S.cats[c.id]);
 // ---------------------------------------------------------------- voice
 let voices = [];
 const hasTTS = 'speechSynthesis' in window;
-function loadVoices() { if (hasTTS) voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); }
+const isUK = v => /^en[-_]GB/i.test(v.lang);
+// English voices only, British ones first.
+function loadVoices() { if (hasTTS) voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => isUK(b) - isUK(a)); }
 if (hasTTS) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 function say(text, { queue = false } = {}) {
   if (!S.voice || !hasTTS) return;
   if (!queue) speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.rate = S.rate; u.pitch = 1.05; u.volume = Math.max(0.3, S.volume);
-  const v = voices.find(x => x.name === S.voiceName);
-  if (v) u.voice = v; else u.lang = 'en-US';
+  // The chosen voice, otherwise a British one.
+  const v = voices.find(x => x.name === S.voiceName) || voices.find(isUK);
+  if (v) u.voice = v;
+  u.lang = v ? v.lang : 'en-GB';
   speechSynthesis.speak(u);
 }
 const hush = () => { if (hasTTS) speechSynthesis.cancel(); };
@@ -215,7 +219,7 @@ const SCREENS = {
     app.append(topbar(S.name ? `${S.name}'s Garden` : 'Word Garden', true));
     const tiles = el('div', 'tiles');
     [['explore', 'Look & Listen', '👀', '#bfe0bd'], ['find', 'Find It', '🔍', '#f4c6a0'],
-     ['feed', 'Feed Mo', '😋', '#f2e2a0'],
+     ['feed', 'Feed Me', '😋', '#f2e2a0'],
      ['bubbles', 'Bubbles', '🫧', '#b9d3ef'], ['talk', 'Talk', '💬', '#efc1d3']].forEach(([id, label, e, c]) => {
       const b = el('button', 'tile', `<span class="emoji" aria-hidden="true">${e}</span><span class="tile-label">${label}</span>`);
       b.style.setProperty('--tc', c);
@@ -314,10 +318,10 @@ const SCREENS = {
     renderGarden(); round();
   },
 
-  // Cause and effect plus request modeling: Mo asks "I want apple". The child drags (or just
+  // Cause and effect plus request modelling: Mo asks "I want apple". The child drags (or just
   // taps) any food to Mo. Mo happily eats anything; the food he asked for earns an extra celebration.
   feed() {
-    app.append(topbar('Feed Mo'));
+    app.append(topbar('Feed Me'));
     const stage = el('div', 'stage');
     stage.innerHTML = `<button class="want" aria-label="What Mo wants"></button>${MO_SVG}`;
     const tray = el('div', 'tray');
@@ -575,7 +579,7 @@ function openSettings() {
   p.append(row('Speak words', toggle('voice')));
   const sel = el('select');
   const fillVoices = () => {
-    sel.innerHTML = '<option value="">Default voice</option>' + voices.map(v => `<option${v.name === S.voiceName ? ' selected' : ''}>${v.name}</option>`).join('');
+    sel.innerHTML = '<option value="">Default (British)</option>' + voices.map(v => `<option${v.name === S.voiceName ? ' selected' : ''}>${v.name}</option>`).join('');
   };
   fillVoices();
   if (hasTTS) speechSynthesis.addEventListener('voiceschanged', fillVoices);
