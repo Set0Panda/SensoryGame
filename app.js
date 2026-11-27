@@ -5,7 +5,7 @@
 (() => {
 
 // ---------------------------------------------------------------- vocabulary
-// k = Fitzgerald Key word type (colour): person, verb, noun, desc, social, misc
+// k = Fitzgerald Key word type (color): person, verb, noun, desc, social, misc
 const VOCAB = [
   { id: 'core', label: 'Core', icon: '⭐', words: [
     { w: 'more', e: '➕', k: 'misc' },   { w: 'stop', e: '✋', k: 'social' },
@@ -31,7 +31,7 @@ const VOCAB = [
 const DEFAULT_K = { food: 'noun', animals: 'noun', things: 'noun', feelings: 'desc', actions: 'verb', core: 'misc' };
 VOCAB.forEach(c => c.words.forEach(w => { w.k = w.k || DEFAULT_K[c.id]; w.cat = c.id; }));
 
-// Mo: the friendly garden creature in Feed Mo. Simple shapes, soft colours, no scary teeth.
+// Mo: the friendly garden creature in Feed Mo. Simple shapes, soft colors, no scary teeth.
 const MO_SVG = `<svg class="mo" viewBox="0 0 200 200" role="button" aria-label="Mo">
   <ellipse cx="100" cy="191" rx="62" ry="7" fill="rgba(0,0,0,.08)"/>
   <g class="mo-body">
@@ -314,7 +314,7 @@ const SCREENS = {
     renderGarden(); round();
   },
 
-  // Cause and effect plus request modelling: Mo asks "I want apple". The child drags (or just
+  // Cause and effect plus request modeling: Mo asks "I want apple". The child drags (or just
   // taps) any food to Mo. Mo happily eats anything; the food he asked for earns an extra celebration.
   feed() {
     app.append(topbar('Feed Mo'));
