@@ -1,0 +1,13 @@
+{
+  "name": "Word Garden",
+  "short_name": "Word Garden",
+  "description": "A calm, sensory word-learning game for non-speaking children.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f1ea",
+  "theme_color": "#f4f1ea",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
