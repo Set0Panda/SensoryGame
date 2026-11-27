@@ -86,16 +86,29 @@ const cats = () => VOCAB.filter(c => S.cats[c.id]);
 let voices = [];
 const hasTTS = 'speechSynthesis' in window;
 const isUK = v => /^en[-_]GB/i.test(v.lang);
-// English voices only, British ones first.
-function loadVoices() { if (hasTTS) voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => isUK(b) - isUK(a)); }
+// Devices ship both old robotic voices and modern natural ones; pick the most natural.
+// Edge: "Sonia/Libby Online (Natural)", Chrome: "Google UK English", Apple: "Serena/Daniel (Enhanced)".
+const QUALITY = [/natural|neural/i, /premium|enhanced/i, /google uk english/i, /siri/i, /online/i, /google/i];
+const voiceScore = v => {
+  const q = QUALITY.findIndex(r => r.test(v.name));
+  return (q < 0 ? 0 : (QUALITY.length - q) * 10)
+    + (isUK(v) ? 5 : 0)
+    + (/sonia|libby|serena|kate|hazel|uk english female/i.test(v.name) ? 2 : 0);   // calm, clear voices
+};
+const isNatural = v => voiceScore(v) >= 10;
+// English voices only, best first.
+function loadVoices() { if (hasTTS) voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a)); }
 if (hasTTS) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+// Online voices go silent with no internet, so fall back to one built into the device.
+const bestVoice = () => voices.find(v => navigator.onLine || v.localService) || voices[0];
 function say(text, { queue = false } = {}) {
   if (!S.voice || !hasTTS) return;
   if (!queue) speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.rate = S.rate; u.pitch = 1.05; u.volume = Math.max(0.3, S.volume);
-  // The chosen voice, otherwise a British one.
-  const v = voices.find(x => x.name === S.voiceName) || voices.find(isUK);
+  u.rate = S.rate; u.pitch = 1; u.volume = Math.max(0.3, S.volume);
+  // The grown-up's chosen voice, otherwise the most natural one available.
+  const chosen = voices.find(x => x.name === S.voiceName);
+  const v = (chosen && (navigator.onLine || chosen.localService)) ? chosen : bestVoice();
   if (v) u.voice = v;
   u.lang = v ? v.lang : 'en-GB';
   speechSynthesis.speak(u);
@@ -579,7 +592,8 @@ function openSettings() {
   p.append(row('Speak words', toggle('voice')));
   const sel = el('select');
   const fillVoices = () => {
-    sel.innerHTML = '<option value="">Default (British)</option>' + voices.map(v => `<option${v.name === S.voiceName ? ' selected' : ''}>${v.name}</option>`).join('');
+    sel.innerHTML = '<option value="">Best available (automatic)</option>' + voices.map(v =>
+      `<option value="${v.name}"${v.name === S.voiceName ? ' selected' : ''}>${isNatural(v) ? '★ ' : ''}${v.name}${isNatural(v) ? '' : ' (basic)'}</option>`).join('');
   };
   fillVoices();
   if (hasTTS) speechSynthesis.addEventListener('voiceschanged', fillVoices);
