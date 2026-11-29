@@ -6,30 +6,85 @@
 
 // ---------------------------------------------------------------- vocabulary
 // k = Fitzgerald Key word type (colour): person, verb, noun, desc, social, misc
+// q = an optional riddle used at the "Think" level of Find It.
 const VOCAB = [
   { id: 'core', label: 'Core', icon: '⭐', words: [
-    { w: 'more', e: '➕', k: 'misc' },   { w: 'stop', e: '✋', k: 'social' },
-    { w: 'help', e: '🙋', k: 'social' }, { w: 'all done', e: '👐', k: 'social' },
-    { w: 'yes', e: '👍', k: 'social' },  { w: 'no', e: '👎', k: 'social' },
-    { w: 'go', e: '🟢', k: 'verb' },     { w: 'please', e: '🙏', k: 'social' } ] },
+    { w: 'more', e: '➕', k: 'misc' },    { w: 'stop', e: '✋', k: 'social' },
+    { w: 'help', e: '🙋', k: 'social' },  { w: 'all done', e: '👐', k: 'social' },
+    { w: 'yes', e: '👍', k: 'social' },   { w: 'no', e: '👎', k: 'social' },
+    { w: 'go', e: '➡️', k: 'verb' },      { w: 'please', e: '🙏', k: 'social' },
+    { w: 'again', e: '🔁', k: 'misc' },   { w: 'wait', e: '⏳', k: 'social' },
+    { w: 'my turn', e: '☝️', k: 'social' }, { w: 'look', e: '👀', k: 'verb' } ] },
+  { id: 'people', label: 'People', icon: '👪', words: [
+    { w: 'mum', e: '👩' }, { w: 'dad', e: '👨' }, { w: 'baby', e: '👶' }, { w: 'grandma', e: '👵' },
+    { w: 'grandad', e: '👴' }, { w: 'teacher', e: '🧑‍🏫' }, { w: 'friend', e: '🧑‍🤝‍🧑' },
+    { w: 'boy', e: '👦' }, { w: 'girl', e: '👧' } ] },
   { id: 'food', label: 'Food', icon: '🍎', words: [
-    { w: 'apple', e: '🍎' }, { w: 'banana', e: '🍌' }, { w: 'water', e: '💧' }, { w: 'milk', e: '🥛' },
-    { w: 'cookie', e: '🍪' }, { w: 'bread', e: '🍞' }, { w: 'juice', e: '🧃' }, { w: 'grapes', e: '🍇' } ] },
+    { w: 'apple', e: '🍎', q: 'Find the red fruit' }, { w: 'banana', e: '🍌', q: 'Find the yellow fruit' },
+    { w: 'water', e: '💧' }, { w: 'milk', e: '🥛', q: 'What comes from a cow?' },
+    { w: 'biscuit', e: '🍪' }, { w: 'bread', e: '🍞', q: 'What do we make toast with?' },
+    { w: 'juice', e: '🧃' }, { w: 'grapes', e: '🍇' }, { w: 'pizza', e: '🍕' }, { w: 'chips', e: '🍟' },
+    { w: 'ice cream', e: '🍦', q: 'Find something cold to eat' }, { w: 'cheese', e: '🧀', q: 'What do mice like?' },
+    { w: 'egg', e: '🥚', q: 'What does a chicken lay?' }, { w: 'carrot', e: '🥕', q: 'What do rabbits love to eat?' },
+    { w: 'strawberry', e: '🍓' }, { w: 'sweets', e: '🍬' } ] },
   { id: 'animals', label: 'Animals', icon: '🐶', words: [
-    { w: 'dog', e: '🐶' }, { w: 'cat', e: '🐱' }, { w: 'fish', e: '🐟' }, { w: 'bird', e: '🐦' },
-    { w: 'cow', e: '🐮' }, { w: 'duck', e: '🦆' }, { w: 'horse', e: '🐴' }, { w: 'frog', e: '🐸' } ] },
+    { w: 'dog', e: '🐶', q: 'Who says woof?' }, { w: 'cat', e: '🐱', q: 'Who says meow?' },
+    { w: 'fish', e: '🐟', q: 'Who has fins?' }, { w: 'bird', e: '🐦', q: 'Who can fly and tweet?' },
+    { w: 'cow', e: '🐮', q: 'Who says moo?' }, { w: 'duck', e: '🦆', q: 'Who says quack?' },
+    { w: 'horse', e: '🐴', q: 'Who says neigh?' }, { w: 'frog', e: '🐸', q: 'Who says ribbit?' },
+    { w: 'pig', e: '🐷', q: 'Who says oink?' }, { w: 'sheep', e: '🐑', q: 'Who says baa?' },
+    { w: 'lion', e: '🦁', q: 'Who has a big roar?' }, { w: 'elephant', e: '🐘', q: 'Who has a long trunk?' },
+    { w: 'monkey', e: '🐵', q: 'Who loves bananas?' }, { w: 'rabbit', e: '🐰', q: 'Who has long ears and hops?' },
+    { w: 'bee', e: '🐝', q: 'Who buzzes?' }, { w: 'butterfly', e: '🦋' } ] },
   { id: 'feelings', label: 'Feelings', icon: '😊', words: [
-    { w: 'happy', e: '😊' }, { w: 'sad', e: '😢' }, { w: 'angry', e: '😠' }, { w: 'tired', e: '🥱' },
-    { w: 'scared', e: '😨' }, { w: 'calm', e: '😌' }, { w: 'sick', e: '🤒' }, { w: 'hurt', e: '🤕' } ] },
+    { w: 'happy', e: '😊' }, { w: 'sad', e: '😢', q: 'Who is crying?' }, { w: 'angry', e: '😠' },
+    { w: 'tired', e: '🥱', q: 'Who is yawning?' }, { w: 'scared', e: '😨' }, { w: 'calm', e: '😌' },
+    { w: 'sick', e: '🤒', q: 'Who has a temperature?' }, { w: 'hurt', e: '🤕' }, { w: 'excited', e: '🤩' },
+    { w: 'silly', e: '🤪' }, { w: 'worried', e: '😟' }, { w: 'surprised', e: '😮' } ] },
   { id: 'actions', label: 'Actions', icon: '🏃', words: [
     { w: 'eat', e: '🍽️' }, { w: 'drink', e: '🥤' }, { w: 'play', e: '🪁' }, { w: 'sleep', e: '😴' },
-    { w: 'wash', e: '🧼' }, { w: 'jump', e: '🤸' }, { w: 'hug', e: '🤗' }, { w: 'walk', e: '🚶' } ] },
-  { id: 'things', label: 'Things', icon: '⚽', words: [
-    { w: 'ball', e: '⚽' }, { w: 'book', e: '📖' }, { w: 'car', e: '🚗' }, { w: 'blocks', e: '🧱' },
-    { w: 'music', e: '🎵' }, { w: 'bath', e: '🛁' }, { w: 'bed', e: '🛏️' }, { w: 'shoes', e: '👟' } ] },
+    { w: 'wash', e: '🧼' }, { w: 'jump', e: '🤸' }, { w: 'hug', e: '🤗' }, { w: 'walk', e: '🚶' },
+    { w: 'run', e: '🏃' }, { w: 'swim', e: '🏊' }, { w: 'sing', e: '🎤' }, { w: 'dance', e: '💃' },
+    { w: 'draw', e: '🖍️' }, { w: 'brush teeth', e: '🪥' }, { w: 'sit', e: '🪑' }, { w: 'cook', e: '🍳' } ] },
+  { id: 'body', label: 'Body', icon: '🖐️', words: [
+    { w: 'eyes', e: '👁️', q: 'What do you see with?' }, { w: 'ear', e: '👂', q: 'What do you hear with?' },
+    { w: 'nose', e: '👃', q: 'What do you smell with?' }, { w: 'mouth', e: '👄', q: 'What do you eat with?' },
+    { w: 'hand', e: '🖐️' }, { w: 'foot', e: '🦶' }, { w: 'leg', e: '🦵' }, { w: 'arm', e: '💪' },
+    { w: 'tooth', e: '🦷' } ] },
+  { id: 'colours', label: 'Colours', icon: '🎨', words: [
+    { w: 'red', e: '🔴' }, { w: 'blue', e: '🔵' }, { w: 'green', e: '🟢' }, { w: 'yellow', e: '🟡' },
+    { w: 'orange', e: '🟠' }, { w: 'purple', e: '🟣' }, { w: 'pink', e: '💗' }, { w: 'black', e: '⚫' },
+    { w: 'white', e: '⚪' }, { w: 'brown', e: '🟤' } ] },
+  { id: 'describe', label: 'Describing', icon: '🔥', words: [
+    { w: 'hot', e: '🔥' }, { w: 'cold', e: '🧊' }, { w: 'wet', e: '💦' }, { w: 'fast', e: '🚀' },
+    { w: 'slow', e: '🐢' }, { w: 'loud', e: '📢' }, { w: 'quiet', e: '🤫' }, { w: 'yummy', e: '😋' },
+    { w: 'yucky', e: '🤢' }, { w: 'up', e: '⬆️' }, { w: 'down', e: '⬇️' }, { w: 'clean', e: '✨' } ] },
+  { id: 'things', label: 'Things', icon: '🧸', words: [
+    { w: 'ball', e: '⚽' }, { w: 'book', e: '📖', q: 'What do you read?' }, { w: 'car', e: '🚗' },
+    { w: 'blocks', e: '🧱' }, { w: 'music', e: '🎵' }, { w: 'bath', e: '🛁' }, { w: 'bed', e: '🛏️', q: 'Where do you sleep?' },
+    { w: 'shoes', e: '👟', q: 'What goes on your feet?' }, { w: 'teddy', e: '🧸' }, { w: 'bike', e: '🚲' },
+    { w: 'tablet', e: '📱' }, { w: 'telly', e: '📺' }, { w: 'toilet', e: '🚽' }, { w: 'coat', e: '🧥' },
+    { w: 'hat', e: '🧢', q: 'What goes on your head?' }, { w: 'train', e: '🚂' }, { w: 'bubbles', e: '🫧' } ] },
+  { id: 'places', label: 'Places', icon: '🏠', words: [
+    { w: 'home', e: '🏠' }, { w: 'school', e: '🏫' }, { w: 'park', e: '🏞️' }, { w: 'shop', e: '🏪' },
+    { w: 'beach', e: '🏖️', q: 'Where is the sand and sea?' }, { w: 'garden', e: '🌳' },
+    { w: 'hospital', e: '🏥', q: 'Where do doctors work?' }, { w: 'outside', e: '🌤️' } ] },
 ];
-const DEFAULT_K = { food: 'noun', animals: 'noun', things: 'noun', feelings: 'desc', actions: 'verb', core: 'misc' };
+const DEFAULT_K = { food: 'noun', animals: 'noun', things: 'noun', body: 'noun', places: 'noun',
+  feelings: 'desc', colours: 'desc', describe: 'desc', actions: 'verb', people: 'person', core: 'misc' };
 VOCAB.forEach(c => c.words.forEach(w => { w.k = w.k || DEFAULT_K[c.id]; w.cat = c.id; }));
+const ALL_WORDS = VOCAB.flatMap(c => c.words);
+const FIND_LEVELS = [
+  { name: 'Listen', mode: 'listen', choices: 2 },
+  { name: 'Listen', mode: 'listen', choices: 3 },
+  { name: 'Listen', mode: 'listen', choices: 4 },
+  { name: 'Think',  mode: 'think',  choices: 3 },
+  { name: 'Read',   mode: 'read',   choices: 3 },
+  { name: 'Read',   mode: 'word',   choices: 3 },
+];
+// Category riddles for the "Think" level: the answer is any word from that group.
+const CAT_Q = { food: 'Find something you can eat', animals: 'Find an animal', body: 'Find a part of your body',
+  colours: 'Find a colour', places: 'Find a place', people: 'Find a person', feelings: 'Find a feeling' };
 
 // Mo: the friendly garden creature in Feed Me. Simple shapes, soft colours, no scary teeth.
 const MO_SVG = `<svg class="mo" viewBox="0 0 200 200" role="button" aria-label="Mo">
@@ -45,11 +100,26 @@ const MO_SVG = `<svg class="mo" viewBox="0 0 200 200" role="button" aria-label="
   </g>
 </svg>`;
 
-const STARTERS = [
-  { w: 'I want', e: '🤲', k: 'person' }, { w: 'I like', e: '💛', k: 'person' },
-  { w: 'I feel', e: '💭', k: 'person' }, { w: 'I see', e: '👀', k: 'person' },
-  { w: 'I am', e: '🧒', k: 'person' },
+// Talk: core words stay on screen all the time (like a real AAC board), so she can build any sentence.
+const CORE_ROW = [
+  { w: 'I', e: '🧒', k: 'person' }, { w: 'you', e: '👉', k: 'person' },
+  { w: 'want', e: '🤲', k: 'verb' }, { w: 'like', e: '💛', k: 'verb' }, { w: 'need', e: '❗', k: 'verb' },
+  { w: 'feel', e: '💭', k: 'verb' }, { w: 'see', e: '👀', k: 'verb' }, { w: 'go', e: '➡️', k: 'verb' },
+  { w: 'have', e: '✊', k: 'verb' }, { w: 'am', e: '🟰', k: 'verb' }, { w: 'is', e: '🟰', k: 'verb' },
+  { w: 'not', e: '🚫', k: 'misc' }, { w: "don't", e: '🙅', k: 'misc' }, { w: 'more', e: '➕', k: 'misc' },
+  { w: 'and', e: '➕', k: 'misc' }, { w: 'the', e: '▫️', k: 'misc' }, { w: 'a', e: '▫️', k: 'misc' },
+  { w: 'stop', e: '✋', k: 'social' }, { w: 'help', e: '🙋', k: 'social' },
+  { w: 'yes', e: '👍', k: 'social' }, { w: 'no', e: '👎', k: 'social' }, { w: 'please', e: '🙏', k: 'social' },
 ];
+// Whole phrases for things she needs to say quickly.
+const QUICK = { id: 'quick', label: 'Quick', icon: '⚡', words: [
+  { w: 'Hello', e: '👋' }, { w: 'Goodbye', e: '🫡' }, { w: 'Thank you', e: '🙏' },
+  { w: 'I need the toilet', e: '🚽' }, { w: "I'm hungry", e: '🍽️' }, { w: "I'm thirsty", e: '🥤' },
+  { w: 'I need a break', e: '🌙' }, { w: 'It hurts', e: '🤕' }, { w: 'Too loud', e: '🙉' },
+  { w: 'I love you', e: '❤️' }, { w: 'Play with me', e: '🧸' }, { w: 'My turn', e: '☝️' },
+  { w: 'Your turn', e: '👉' }, { w: "I don't know", e: '🤷' }, { w: "I'm finished", e: '👐' },
+  { w: 'Leave me alone, please', e: '🫥' }, { w: 'Again!', e: '🔁' }, { w: 'Look at me', e: '👀' },
+].map(x => ({ ...x, k: 'social', cat: 'quick' })) };
 
 // ---------------------------------------------------------------- storage
 const store = {
@@ -58,16 +128,23 @@ const store = {
 };
 const DEFAULTS = {
   volume: 0.6, voice: true, rate: 0.85, voiceName: '',
-  choices: 2, hintDelay: 5, labels: true, upper: false,
+  hintDelay: 5, labels: true, upper: false,
   reduceMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
   theme: 'light', haptics: true, name: '',
-  cats: { core: true, food: true, animals: true, feelings: true, actions: true, things: true },
+  findLevel: 0, spellLevel: 0,          // 0 = automatic (adapts to how she's doing)
+  cats: Object.fromEntries(VOCAB.map(c => [c.id, true])),
 };
 const S = Object.assign({}, DEFAULTS, store.get('wg-settings', {}));
 S.cats = Object.assign({}, DEFAULTS.cats, S.cats || {});
 const saveS = () => store.set('wg-settings', S);
-const ST = Object.assign({ heard: {}, find: {} }, store.get('wg-stats', {}));
+// heard: touches per word · find: Find It results · learned: words collected in My Garden
+// lv: where the automatic levels have got to
+const ST = Object.assign({ heard: {}, find: {}, learned: {}, recent: [], lv: { find: 1, spell: 1 } }, store.get('wg-stats', {}));
 const saveST = () => store.set('wg-stats', ST);
+function learn(w) {
+  if (ST.learned[w]) return false;
+  ST.learned[w] = Date.now(); saveST(); return true;
+}
 
 // ---------------------------------------------------------------- helpers
 const $ = (s, r = document) => r.querySelector(s);
@@ -78,8 +155,10 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const hash = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 const findPool = () => {
   const p = VOCAB.filter(c => S.cats[c.id] && c.id !== 'core').flatMap(c => c.words);
-  return p.length >= 2 ? p : VOCAB[1].words;
+  return p.length >= 4 ? p : VOCAB.find(c => c.id === 'food').words;
 };
+// Distractors never share the target's picture (e.g. "go" and "next" both using an arrow).
+const others = (pool, t, n) => shuffle(pool.filter(x => x.w !== t.w && x.e !== t.e)).slice(0, n);
 const cats = () => VOCAB.filter(c => S.cats[c.id]);
 
 // ---------------------------------------------------------------- voice
@@ -144,12 +223,24 @@ const buzz = (ms = 12) => { if (S.haptics && navigator.vibrate) navigator.vibrat
 function countHeard(w) { ST.heard[w] = (ST.heard[w] || 0) + 1; saveST(); }
 
 // ---------------------------------------------------------------- shared UI bits
-function card(word) {
+function card(word, { label = S.labels } = {}) {
   const b = el('button', 'card k-' + word.k);
   b.dataset.w = word.w;
   b.setAttribute('aria-label', word.w);
-  b.innerHTML = `<span class="emoji" aria-hidden="true">${word.e}</span>${S.labels ? `<span class="label">${word.w}</span>` : ''}`;
+  b.innerHTML = `<span class="emoji" aria-hidden="true">${word.e}</span>${label ? `<span class="label">${word.w}</span>` : ''}`;
   return b;
+}
+// A card with only the written word (for reading practice).
+function wordCard(word) {
+  const b = el('button', 'card word-card k-' + word.k, `<span class="label">${word.w}</span>`);
+  b.dataset.w = word.w;
+  return b;
+}
+// A short, gentle message that floats in and fades away.
+function toast(text) {
+  const t = el('div', 'toast', text);
+  document.body.append(t);
+  setTimeout(() => t.remove(), 2600);
 }
 function ripple(node, e) {
   const r = node.getBoundingClientRect();
@@ -231,10 +322,12 @@ const SCREENS = {
   home() {
     app.append(topbar(S.name ? `${S.name}'s Garden` : 'Word Garden', true));
     const tiles = el('div', 'tiles');
-    [['explore', 'Look & Listen', '👀', '#bfe0bd'], ['find', 'Find It', '🔍', '#f4c6a0'],
-     ['feed', 'Feed Me', '😋', '#f2e2a0'],
-     ['bubbles', 'Bubbles', '🫧', '#b9d3ef'], ['talk', 'Talk', '💬', '#efc1d3']].forEach(([id, label, e, c]) => {
-      const b = el('button', 'tile', `<span class="emoji" aria-hidden="true">${e}</span><span class="tile-label">${label}</span>`);
+    const got = ALL_WORDS.filter(x => ST.learned[x.w]).length;
+    [['talk', 'Talk', '💬', '#efc1d3'], ['find', 'Find It', '🔍', '#f4c6a0'],
+     ['spell', 'Spell It', '🔤', '#c8c0ec'], ['explore', 'Look & Listen', '👀', '#bfe0bd'],
+     ['feed', 'Feed Me', '😋', '#f2e2a0'], ['bubbles', 'Bubbles', '🫧', '#b9d3ef'],
+     ['garden', 'My Garden', '🌻', '#cfe7c2', got ? `${got} words` : '']].forEach(([id, label, e, c, sub]) => {
+      const b = el('button', 'tile', `<span class="emoji" aria-hidden="true">${e}</span><span class="tile-label">${label}</span>${sub ? `<span class="tile-sub">${sub}</span>` : ''}`);
       b.style.setProperty('--tc', c);
       b.onclick = () => { chime(hash(id)); buzz(); say(label); go(id); };
       tiles.append(b);
@@ -263,21 +356,32 @@ const SCREENS = {
     render();
   },
 
-  // Receptive language with errorless learning: hear a word, touch the picture.
+  // Receptive language and early reading with errorless learning.
+  // Levels: 1-3 hear a word and find the picture (2/3/4 choices) · 4 riddles · 5 read a word,
+  // find the picture · 6 see a picture, find the word. Automatic mode moves up after 5 first-touch
+  // answers in a row, and quietly back down after 3 tricky rounds in a row.
   // Wrong taps just fade that card and name it; the right card glows as a hint.
   find() {
     app.append(topbar('Find It'));
+    const lvBar = el('div', 'levelbar');
     const prompt = el('button', 'prompt');
     const grid = el('div', 'grid find-grid');
     const garden = el('div', 'garden');
     garden.setAttribute('aria-label', 'Your garden');
-    app.append(prompt, grid, garden);
+    app.append(lvBar, prompt, grid, garden);
 
     const FL = ['🌷', '🌼', '🌸', '🌻', '🌺'];
     let target = null, last = null, wrong = 0, locked = false, hintT = null, flowers = 0;
-    const promptText = t => (t.k === 'noun' ? `Find the ${t.w}` : `Find ${t.w}`);
-    const speakPrompt = () => say(promptText(target));
+    let level = S.findLevel || ST.lv.find || 1, streak = 0, misses = 0, mode = 'listen', riddle = '';
+    const noun = t => (t.k === 'noun' ? `the ${t.w}` : t.w);
+    const promptText = () => ({ listen: `Find ${noun(target)}`, think: riddle, read: 'Find this word', word: 'Which word is this?' })[mode];
+    const speakPrompt = () => say(promptText());
     cleanups.push(() => clearTimeout(hintT));
+
+    function renderLevel() {
+      const L = FIND_LEVELS[level - 1];
+      lvBar.innerHTML = `<span class="dots">${FIND_LEVELS.map((_, i) => `<i class="${i < level ? 'on' : ''}"></i>`).join('')}</span><span>Level ${level} · ${L.name}</span>`;
+    }
 
     function renderGarden() {
       garden.innerHTML = '';
@@ -291,17 +395,62 @@ const SCREENS = {
     }
     function round() {
       locked = false; wrong = 0;
+      const L = FIND_LEVELS[level - 1];
+      mode = L.mode;
       const pool = findPool();
-      let t; do { t = pick(pool); } while (pool.length > 1 && last && t.w === last.w);
+      let t, opts;
+      if (mode === 'think') {
+        // Either a word riddle ("Who says moo?") or a group riddle ("Find an animal").
+        const wordQs = pool.filter(x => x.q && (!last || x.w !== last.w));
+        const groups = Object.keys(CAT_Q).filter(id => S.cats[id] && pool.some(x => x.cat === id));
+        if (wordQs.length && (Math.random() < 0.6 || !groups.length)) {
+          t = pick(wordQs); riddle = t.q;
+          opts = [t, ...others(pool.filter(x => x.cat !== t.cat || x.cat === 'animals'), t, L.choices - 1)];
+        } else {
+          const g = pick(groups);
+          t = pick(pool.filter(x => x.cat === g)); riddle = CAT_Q[g];
+          opts = [t, ...others(pool.filter(x => x.cat !== g), t, L.choices - 1)];   // only one right answer
+        }
+      } else {
+        do { t = pick(pool); } while (pool.length > 1 && last && t.w === last.w);
+        opts = [t, ...others(pool, t, L.choices - 1)];
+      }
       target = last = t;
-      const n = Math.min(S.choices, pool.length);
-      const opts = shuffle([t, ...shuffle(pool.filter(x => x.w !== t.w)).slice(0, n - 1)]);
-      prompt.innerHTML = `<span class="ear" aria-hidden="true">👂</span><span>Find${S.labels ? ` <b>${t.w}</b>` : ''}</span>`;
-      grid.style.setProperty('--cols', n);
+      opts = shuffle(opts);
+
+      const ear = '<span class="ear" aria-hidden="true">👂</span>';
+      prompt.className = 'prompt';
+      if (mode === 'listen') prompt.innerHTML = `${ear}<span>Find${S.labels ? ` <b>${t.w}</b>` : ''}</span>`;
+      if (mode === 'think') prompt.innerHTML = `${ear}<span>${riddle}</span>`;
+      if (mode === 'read') { prompt.classList.add('big-word'); prompt.innerHTML = `<b>${t.w}</b>`; }
+      if (mode === 'word') { prompt.classList.add('big-pic'); prompt.innerHTML = `<span class="emoji">${t.e}</span>`; }
+
+      grid.style.setProperty('--cols', opts.length);
       grid.innerHTML = '';
-      opts.forEach(w => { const c = card(w); c.onclick = e => choose(w, c, e); grid.append(c); });
-      later(speakPrompt, 350);
+      opts.forEach(w => {
+        // Reading levels hide the matching text on the answer cards, otherwise it is just shape matching.
+        const c = mode === 'word' ? wordCard(w) : card(w, { label: mode === 'read' ? false : undefined });
+        c.onclick = e => choose(w, c, e);
+        grid.append(c);
+      });
+      // In "read" mode she reads it herself; the word is only spoken if she taps the prompt.
+      later(mode === 'read' ? () => say('Find this word') : speakPrompt, 350);
       scheduleHint();
+    }
+    function setLevel(n, announce) {
+      n = Math.max(1, Math.min(FIND_LEVELS.length, n));
+      if (n === level) return;
+      level = n; ST.lv.find = n; saveST(); renderLevel();
+      if (announce) {
+        toast(`⭐ Level ${n}!`);
+        later(() => { [0, 1, 2, 3, 4, 5].forEach((k, i) => setTimeout(() => chime(k), i * 120)); say(`Level ${n}! Well done!`); }, 900);
+      }
+    }
+    function adapt() {
+      if (S.findLevel) return;                       // a grown-up has fixed the level
+      if (wrong === 0) { streak++; misses = 0; if (streak >= 5) { streak = 0; setLevel(level + 1, true); return true; } }
+      else { streak = 0; misses++; if (misses >= 3) { misses = 0; setLevel(level - 1, false); } }
+      return false;
     }
     function choose(w, c, e) {
       if (locked) return;
@@ -313,22 +462,120 @@ const SCREENS = {
         success(); sparkle(c); say(`Yes! ${target.w}`);
         const rec = ST.find[target.w] || (ST.find[target.w] = { n: 0, first: 0 });
         rec.n++; if (wrong === 0) rec.first++; saveST();
+        if (wrong === 0 && learn(target.w)) later(() => toast(`🌱 ${target.e} ${target.w} is in your garden`), 700);
+        const levelled = adapt();
         flowers++; renderGarden();
         if (flowers >= FL.length) {
-          later(() => { garden.classList.add('bloom'); [0, 1, 2, 3, 4, 5].forEach((n, i) => setTimeout(() => chime(n), i * 160)); say('Your garden is growing!'); }, 1300);
+          later(() => { garden.classList.add('bloom'); [0, 1, 2, 3, 4, 5].forEach((n, i) => setTimeout(() => chime(n), i * 160)); say('Your garden is growing!', { queue: true }); }, 1300);
           later(() => { flowers = 0; garden.classList.remove('bloom'); renderGarden(); round(); }, 4600);
-        } else later(round, 2100);
+        } else later(round, levelled ? 3600 : 2100);
       } else {
         if (c.classList.contains('dim')) return;
         wrong++;
         c.classList.add('dim');
         say(w.w);                                   // name what they touched — still language input
-        later(() => say(promptText(target), { queue: true }), 150);
+        later(() => say(mode === 'read' ? target.w : promptText(), { queue: true }), 150);
         if (S.hintDelay >= 0) showHint();
       }
     }
-    prompt.onclick = () => { if (target) speakPrompt(); };
-    renderGarden(); round();
+    prompt.onclick = () => { if (target) say(mode === 'read' || mode === 'word' ? target.w : promptText()); };
+    renderLevel(); renderGarden(); round();
+  },
+
+  // Spelling with letter tiles. Level 1: faint letters show where each one goes.
+  // Level 2: no guide letters. Level 3: extra letters that aren't in the word.
+  // Wrong letters wobble and say their name; after a wrong one, the right letter glows.
+  spell() {
+    app.append(topbar('Spell It'));
+    const lvBar = el('div', 'levelbar');
+    const top = el('div', 'spell-top');
+    const slots = el('div', 'slots');
+    const tiles = el('div', 'letter-tiles');
+    app.append(lvBar, top, slots, tiles);
+    let level = S.spellLevel || ST.lv.spell || 1, word = null, last = null, pos = 0, wrong = 0, streak = 0, busy = false;
+
+    const pool = () => {
+      const max = [4, 6, 8][level - 1];
+      const p = findPool().filter(x => /^[a-z]+$/.test(x.w) && x.w.length <= max);
+      return p.length >= 3 ? p : ALL_WORDS.filter(x => /^[a-z]{3,4}$/.test(x.w));
+    };
+    function renderLevel() {
+      lvBar.innerHTML = `<span class="dots">${[1, 2, 3].map(i => `<i class="${i <= level ? 'on' : ''}"></i>`).join('')}</span><span>Level ${level} · ${['Copy', 'Spell', 'Tricky'][level - 1]}</span>`;
+    }
+    function round() {
+      busy = false; pos = 0; wrong = 0;
+      const p = pool();
+      do { word = pick(p); } while (p.length > 1 && last && word.w === last.w);
+      last = word;
+      top.innerHTML = `<button class="spell-pic card k-${word.k}" aria-label="Hear the word"><span class="emoji">${word.e}</span></button>`;
+      $('.spell-pic', top).onclick = () => say(word.w);
+      slots.innerHTML = '';
+      [...word.w].forEach(ch => slots.append(el('span', 'slot' + (level === 1 ? ' guide' : ''), level === 1 ? ch : '')));
+      let letters = [...word.w];
+      if (level === 3) {
+        const extra = shuffle([...'abcdefghijklmnopqrstuvwxyz'].filter(ch => !word.w.includes(ch))).slice(0, 2);
+        letters = letters.concat(extra);
+      }
+      tiles.innerHTML = '';
+      shuffle(letters).forEach(ch => {
+        const t = el('button', 'tile-letter', ch);
+        t.onclick = e => tap(ch, t, e);
+        tiles.append(t);
+      });
+      later(() => say(`Spell ${word.w}`), 350);
+    }
+    function tap(ch, t, e) {
+      if (busy || t.classList.contains('used')) return;
+      ripple(t, e); buzz();
+      if (ch === word.w[pos]) {
+        t.classList.add('used'); t.classList.remove('hint');
+        const s = slots.children[pos];
+        s.textContent = ch; s.classList.remove('guide'); s.classList.add('filled');
+        say(ch.toUpperCase()); chime(pos);
+        pos++;
+        tiles.querySelectorAll('.hint').forEach(x => x.classList.remove('hint'));
+        if (pos === word.w.length) done();
+      } else {
+        wrong++;
+        t.classList.remove('wobble'); void t.offsetWidth; t.classList.add('wobble');
+        say(ch.toUpperCase());
+        const right = [...tiles.children].find(x => !x.classList.contains('used') && x.textContent === word.w[pos]);
+        if (right) right.classList.add('hint');
+      }
+    }
+    function done() {
+      busy = true;
+      slots.classList.add('complete');
+      later(() => { success(); sparkle($('.spell-pic', top), '✦', 12); say(`${word.w}! You spelled ${word.w}!`); }, 450);
+      if (learn(word.w)) later(() => toast(`🌱 ${word.e} ${word.w} is in your garden`), 1200);
+      let levelled = false;
+      if (!S.spellLevel) {
+        if (wrong === 0) { streak++; if (streak >= 4 && level < 3) { streak = 0; level++; ST.lv.spell = level; saveST(); levelled = true; } }
+        else streak = 0;
+      }
+      if (levelled) later(() => { renderLevel(); toast(`⭐ Level ${level}!`); say(`Level ${level}! Well done!`, { queue: true }); }, 2200);
+      later(() => { slots.classList.remove('complete'); round(); }, levelled ? 4600 : 3000);
+    }
+    renderLevel(); round();
+  },
+
+  // My Garden: every word she has learned (found first time, or spelled) grows here.
+  garden() {
+    const total = ALL_WORDS.length, got = ALL_WORDS.filter(x => ST.learned[x.w]).length;
+    app.append(topbar('My Garden'));
+    const head = el('div', 'garden-head', `<span class="big-flower">${got >= 100 ? '🌳' : got >= 40 ? '🌻' : got >= 10 ? '🌷' : '🌱'}</span><span><b>${got}</b> of ${total} words</span>`);
+    const bar = el('div', 'garden-progress', `<i style="width:${Math.round((got / total) * 100)}%"></i>`);
+    const grid = el('div', 'grid garden-grid');
+    app.append(head, bar, grid);
+    // Learned words first (newest first), then the rest so she can see what is still to grow.
+    const sorted = ALL_WORDS.slice().sort((a, b) => (ST.learned[b.w] || 0) - (ST.learned[a.w] || 0));
+    sorted.forEach(x => {
+      const c = card(x);
+      if (!ST.learned[x.w]) c.classList.add('seed');
+      c.addEventListener('click', e => { if (guard(c)) return; say(x.w); chime(hash(x.w)); ripple(c, e); bounce(c); });
+      grid.append(c);
+    });
+    later(() => say(got ? `You have ${got} words in your garden!` : 'Play Find It and Spell It to grow your garden!'), 400);
   },
 
   // Cause and effect plus request modelling: Mo asks "I want apple". The child drags (or just
@@ -485,7 +732,8 @@ const SCREENS = {
     every(spawn, 1900);
   },
 
-  // AAC-style sentence builder: "I want" + "apple" → spoken sentence.
+  // AAC communication board. Core words always on screen + word groups + quick phrases + recent
+  // sentences. Touch pictures to build a sentence, then touch the bar (or 🔊) to say it.
   talk() {
     app.append(topbar('Talk'));
     const wrap = el('div', 'strip-wrap');
@@ -495,11 +743,12 @@ const SCREENS = {
     const back = el('button', 'icon-btn', '⌫');     back.setAttribute('aria-label', 'Remove last');
     const clear = el('button', 'icon-btn', '🧹');   clear.setAttribute('aria-label', 'Clear');
     wrap.append(strip, play, back, clear);
-    const starters = el('div', 'starters');
-    const list = cats();
-    let cur = list[0], words = [];
-    const grid = el('div', 'grid');
-    app.append(wrap, starters, catTabs(list, cur.id, id => { cur = list.find(c => c.id === id); renderGrid(); }), grid);
+    const core = el('div', 'core-grid');
+    const RECENT = { id: 'recent', label: 'Recent', icon: '⏱️', words: [] };
+    const list = [QUICK, ...cats().filter(c => c.id !== 'core'), RECENT];
+    let cur = QUICK, words = [];
+    const grid = el('div', 'grid talk-grid');
+    app.append(wrap, core, catTabs(list, cur.id, id => { cur = list.find(c => c.id === id); renderGrid(); }), grid);
 
     function renderStrip() {
       strip.innerHTML = '';
@@ -510,19 +759,34 @@ const SCREENS = {
     function add(w, node, e) {
       if (guard(node)) return;
       say(w.w); chime(hash(w.w)); buzz(); ripple(node, e); bounce(node); countHeard(w.w);
-      if (words.length < 6) { words.push(w); renderStrip(); }
+      if (words.length < 10) { words.push(w); renderStrip(); }
     }
     function speakAll() {
       if (!words.length) return;
-      say(words.map(w => w.w).join(' '));
+      const text = words.map(w => w.w).join(' ');
+      say(text);
       strip.classList.add('speaking');
       later(() => strip.classList.remove('speaking'), 600 + words.length * 450);
+      // Remember it so she can say it again quickly from "Recent".
+      if (words.length > 1 || words[0].cat === 'quick') {
+        ST.recent = [{ text, items: words.map(({ w, e, k }) => ({ w, e, k })) }, ...ST.recent.filter(r => r.text !== text)].slice(0, 12);
+        saveST();
+      }
     }
     function renderGrid() {
       grid.innerHTML = '';
+      if (cur === RECENT) {
+        if (!ST.recent.length) { grid.append(el('p', 'empty-note', 'Sentences you say will appear here.')); return; }
+        ST.recent.forEach(r => {
+          const c = el('button', 'card sentence-card', `<span class="emojis">${r.items.map(i => i.e).join('')}</span><span class="label">${r.text}</span>`);
+          c.addEventListener('click', e => { if (guard(c)) return; ripple(c, e); words = r.items.slice(); renderStrip(); speakAll(); });
+          grid.append(c);
+        });
+        return;
+      }
       cur.words.forEach(w => { const c = card(w); c.addEventListener('click', e => add(w, c, e)); grid.append(c); });
     }
-    STARTERS.forEach(w => { const c = card(w); c.addEventListener('click', e => add(w, c, e)); starters.append(c); });
+    CORE_ROW.forEach(w => { const c = card(w); c.classList.add('core-card'); c.addEventListener('click', e => add(w, c, e)); core.append(c); });
     play.onclick = speakAll; strip.onclick = speakAll;
     back.onclick = () => { words.pop(); renderStrip(); tone(392, 0.3, 0.06); };
     clear.onclick = () => { words = []; renderStrip(); tone(330, 0.4, 0.06); };
@@ -608,9 +872,11 @@ function openSettings() {
   p.append(row('Calm motion (less movement)', toggle('reduceMotion')));
   p.append(row('Theme', seg('theme', [['light', 'Light'], ['dim', 'Dim']])));
 
-  p.append(el('h3', '', 'Find It'));
-  p.append(row('Pictures to choose from', seg('choices', [[2, '2'], [3, '3'], [4, '4'], [6, '6']])));
-  p.append(row('Glow hint on the right picture', seg('hintDelay', [[0, 'Right away'], [3, 'After 3s'], [6, 'After 6s'], [-1, 'Never']])));
+  p.append(el('h3', '', 'Levels'));
+  p.append(el('p', 'sub', `Automatic moves her up after a run of right answers and gently back down if it gets too hard. Find It is on level ${ST.lv.find}, Spell It on level ${ST.lv.spell}.`));
+  p.append(row('Find It level', seg('findLevel', [[0, 'Auto'], ...FIND_LEVELS.map((L, i) => [i + 1, `${i + 1} ${L.name}`])])));
+  p.append(row('Spell It level', seg('spellLevel', [[0, 'Auto'], [1, '1 Copy'], [2, '2 Spell'], [3, '3 Tricky']])));
+  p.append(row('Glow hint on the right answer', seg('hintDelay', [[0, 'Right away'], [3, 'After 3s'], [6, 'After 6s'], [-1, 'Never']])));
 
   p.append(el('h3', '', 'Word groups'));
   VOCAB.forEach(c => {
@@ -629,7 +895,10 @@ function openSettings() {
   function renderProgress() {
     const heard = Object.entries(ST.heard).sort((a, b) => b[1] - a[1]).slice(0, 10);
     const finds = Object.entries(ST.find).sort((a, b) => b[1].n - a[1].n).slice(0, 12);
+    const learned = Object.keys(ST.learned).length;
     prog.innerHTML =
+      `<p><b>My Garden:</b> ${learned} of ${ALL_WORDS.length} words learned (found first time in Find It, or spelled).</p>` +
+      (ST.recent.length ? `<p><b>Recent sentences in Talk</b></p><ul class="recent-list">${ST.recent.slice(0, 6).map(r => `<li>${r.text}</li>`).join('')}</ul>` : '') +
       '<p><b>Most-touched words</b> (shows what your child is drawn to)</p>' +
       (heard.length ? `<table class="stats"><tr><th>Word</th><th>Touches</th></tr>${heard.map(([w, n]) => `<tr><td>${w}</td><td>${n}</td></tr>`).join('')}</table>` : '<p class="empty">Nothing yet.</p>') +
       '<p><b>Find It</b> (found on the first touch)</p>' +
@@ -639,7 +908,7 @@ function openSettings() {
 
   const actions = el('div', 'actions');
   const reset = el('button', 'btn ghost', 'Clear progress');
-  reset.onclick = () => { if (confirm('Clear all progress? This cannot be undone.')) { ST.heard = {}; ST.find = {}; saveST(); renderProgress(); } };
+  reset.onclick = () => { if (confirm('Clear all progress? This cannot be undone.')) { Object.assign(ST, { heard: {}, find: {}, learned: {}, recent: [], lv: { find: 1, spell: 1 } }); saveST(); renderProgress(); } };
   const done = el('button', 'btn', 'Done');
   done.onclick = () => { if (hasTTS) speechSynthesis.removeEventListener('voiceschanged', fillVoices); o.remove(); go(current); };
   actions.append(reset, done);
