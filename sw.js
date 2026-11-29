@@ -1,5 +1,5 @@
 // Word Garden offline support. Network-first: always fresh when online, cached copy when offline.
-const CACHE = 'wordgarden-v2';
+const CACHE = 'wordgarden-v3';
 const FILES = ['./', './index.html', './app.js', './styles.css', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {

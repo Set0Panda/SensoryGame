@@ -15,6 +15,8 @@ const VOCAB = [
     { w: 'go', e: '➡️', k: 'verb' },      { w: 'please', e: '🙏', k: 'social' },
     { w: 'again', e: '🔁', k: 'misc' },   { w: 'wait', e: '⏳', k: 'social' },
     { w: 'my turn', e: '☝️', k: 'social' }, { w: 'look', e: '👀', k: 'verb' } ] },
+  // Words a grown-up adds (with a photo and/or their own voice). Filled from the device at start-up.
+  { id: 'mine', label: 'My Words', icon: '💖', words: [] },
   { id: 'people', label: 'People', icon: '👪', words: [
     { w: 'mum', e: '👩' }, { w: 'dad', e: '👨' }, { w: 'baby', e: '👶' }, { w: 'grandma', e: '👵' },
     { w: 'grandad', e: '👴' }, { w: 'teacher', e: '🧑‍🏫' }, { w: 'friend', e: '🧑‍🤝‍🧑' },
@@ -70,10 +72,14 @@ const VOCAB = [
     { w: 'beach', e: '🏖️', q: 'Where is the sand and sea?' }, { w: 'garden', e: '🌳' },
     { w: 'hospital', e: '🏥', q: 'Where do doctors work?' }, { w: 'outside', e: '🌤️' } ] },
 ];
-const DEFAULT_K = { food: 'noun', animals: 'noun', things: 'noun', body: 'noun', places: 'noun',
+const DEFAULT_K = { mine: 'noun', food: 'noun', animals: 'noun', things: 'noun', body: 'noun', places: 'noun',
   feelings: 'desc', colours: 'desc', describe: 'desc', actions: 'verb', people: 'person', core: 'misc' };
 VOCAB.forEach(c => c.words.forEach(w => { w.k = w.k || DEFAULT_K[c.id]; w.cat = c.id; }));
-const ALL_WORDS = VOCAB.flatMap(c => c.words);
+let ALL_WORDS = VOCAB.flatMap(c => c.words);
+const rebuildAll = () => { ALL_WORDS = VOCAB.flatMap(c => c.words); };
+// A word's picture: their own photo if a grown-up added one, otherwise the emoji.
+const pic = x => x.img ? `<img class="pic" src="${x.img}" alt="">` : `<span class="emoji" aria-hidden="true">${x.e}</span>`;
+const picKey = x => x.img || x.e;
 const FIND_LEVELS = [
   { name: 'Listen', mode: 'listen', choices: 2 },
   { name: 'Listen', mode: 'listen', choices: 3 },
@@ -158,8 +164,63 @@ const findPool = () => {
   return p.length >= 4 ? p : VOCAB.find(c => c.id === 'food').words;
 };
 // Distractors never share the target's picture (e.g. "go" and "next" both using an arrow).
-const others = (pool, t, n) => shuffle(pool.filter(x => x.w !== t.w && x.e !== t.e)).slice(0, n);
-const cats = () => VOCAB.filter(c => S.cats[c.id]);
+const others = (pool, t, n) => shuffle(pool.filter(x => x.w !== t.w && picKey(x) !== picKey(t))).slice(0, n);
+const cats = () => VOCAB.filter(c => S.cats[c.id] && c.words.length);
+
+// ---------------------------------------------------------------- my own words
+// Stored on this device only (IndexedDB), so photos and recordings never leave it.
+const DB = {
+  conn: null,
+  open() {
+    return this.conn || (this.conn = new Promise((res, rej) => {
+      const r = indexedDB.open('wordgarden', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('words', { keyPath: 'id' });
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    }));
+  },
+  async run(mode, fn) {
+    const db = await this.open();
+    return new Promise((res, rej) => {
+      const t = db.transaction('words', mode), req = fn(t.objectStore('words'));
+      t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error);
+    });
+  },
+  all() { return this.run('readonly', s => s.getAll()); },
+  put(x) { return this.run('readwrite', s => s.put(x)); },
+  del(id) { return this.run('readwrite', s => s.delete(id)); },
+};
+let CUSTOM = [];
+const blobUrls = [];
+function applyCustom(records) {
+  VOCAB.forEach(c => { c.words = c.words.filter(w => !w.custom); });
+  blobUrls.splice(0).forEach(u => URL.revokeObjectURL(u));
+  records.sort((a, b) => a.created - b.created).forEach(r => {
+    const cat = VOCAB.find(c => c.id === r.cat) || VOCAB.find(c => c.id === 'mine');
+    const w = { w: r.w, e: r.e || '⭐', k: DEFAULT_K[cat.id] || 'noun', cat: cat.id, custom: true, id: r.id };
+    if (r.img) blobUrls.push(w.img = URL.createObjectURL(r.img));
+    if (r.audio) blobUrls.push(w.audio = URL.createObjectURL(r.audio));
+    cat.words.push(w);
+  });
+  CUSTOM = records;
+  rebuildAll();
+}
+async function loadCustom() { try { applyCustom(await DB.all()); } catch { /* storage unavailable */ } }
+// Shrink photos so hundreds of words still fit comfortably on a tablet.
+function shrinkImage(file, max = 360) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const s = Math.min(1, max / Math.max(im.width, im.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => (b ? res(b) : rej(new Error('image'))), 'image/jpeg', 0.85);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); };
+    im.src = url;
+  });
+}
 
 // ---------------------------------------------------------------- voice
 let voices = [];
@@ -180,9 +241,20 @@ function loadVoices() { if (hasTTS) voices = speechSynthesis.getVoices().filter(
 if (hasTTS) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 // Online voices go silent with no internet, so fall back to one built into the device.
 const bestVoice = () => voices.find(v => navigator.onLine || v.localService) || voices[0];
+let clip = null;
 function say(text, { queue = false } = {}) {
-  if (!S.voice || !hasTTS) return;
-  if (!queue) speechSynthesis.cancel();
+  if (!S.voice) return;
+  // A word with a family recording plays that recording instead of the computer voice.
+  const key = String(text).toLowerCase().replace(/[!?.,]/g, '').trim();
+  const rec = ALL_WORDS.find(x => x.audio && x.w.toLowerCase() === key);
+  if (rec) {
+    if (!queue) hush();
+    clip = new Audio(rec.audio); clip.volume = Math.max(0.3, S.volume);
+    clip.play().catch(() => {});
+    return;
+  }
+  if (!hasTTS) return;
+  if (!queue) hush();
   const u = new SpeechSynthesisUtterance(text);
   u.rate = S.rate; u.pitch = 1; u.volume = Math.max(0.3, S.volume);
   // The grown-up's chosen voice, otherwise the most natural one available.
@@ -192,7 +264,7 @@ function say(text, { queue = false } = {}) {
   u.lang = v ? v.lang : 'en-GB';
   speechSynthesis.speak(u);
 }
-const hush = () => { if (hasTTS) speechSynthesis.cancel(); };
+function hush() { if (hasTTS) speechSynthesis.cancel(); if (clip) { clip.pause(); clip = null; } }
 
 // ---------------------------------------------------------------- sound (soft synth tones, no samples)
 let ac;
@@ -227,7 +299,7 @@ function card(word, { label = S.labels } = {}) {
   const b = el('button', 'card k-' + word.k);
   b.dataset.w = word.w;
   b.setAttribute('aria-label', word.w);
-  b.innerHTML = `<span class="emoji" aria-hidden="true">${word.e}</span>${label ? `<span class="label">${word.w}</span>` : ''}`;
+  b.innerHTML = `${pic(word)}${label ? `<span class="label">${word.w}</span>` : ''}`;
   return b;
 }
 // A card with only the written word (for reading practice).
@@ -423,7 +495,7 @@ const SCREENS = {
       if (mode === 'listen') prompt.innerHTML = `${ear}<span>Find${S.labels ? ` <b>${t.w}</b>` : ''}</span>`;
       if (mode === 'think') prompt.innerHTML = `${ear}<span>${riddle}</span>`;
       if (mode === 'read') { prompt.classList.add('big-word'); prompt.innerHTML = `<b>${t.w}</b>`; }
-      if (mode === 'word') { prompt.classList.add('big-pic'); prompt.innerHTML = `<span class="emoji">${t.e}</span>`; }
+      if (mode === 'word') { prompt.classList.add('big-pic'); prompt.innerHTML = pic(t); }
 
       grid.style.setProperty('--cols', opts.length);
       grid.innerHTML = '';
@@ -462,7 +534,7 @@ const SCREENS = {
         success(); sparkle(c); say(`Yes! ${target.w}`);
         const rec = ST.find[target.w] || (ST.find[target.w] = { n: 0, first: 0 });
         rec.n++; if (wrong === 0) rec.first++; saveST();
-        if (wrong === 0 && learn(target.w)) later(() => toast(`🌱 ${target.e} ${target.w} is in your garden`), 700);
+        if (wrong === 0 && learn(target.w)) later(() => toast(`🌱 ${target.w} is in your garden`), 700);
         const levelled = adapt();
         flowers++; renderGarden();
         if (flowers >= FL.length) {
@@ -507,7 +579,7 @@ const SCREENS = {
       const p = pool();
       do { word = pick(p); } while (p.length > 1 && last && word.w === last.w);
       last = word;
-      top.innerHTML = `<button class="spell-pic card k-${word.k}" aria-label="Hear the word"><span class="emoji">${word.e}</span></button>`;
+      top.innerHTML = `<button class="spell-pic card k-${word.k}" aria-label="Hear the word">${pic(word)}</button>`;
       $('.spell-pic', top).onclick = () => say(word.w);
       slots.innerHTML = '';
       [...word.w].forEach(ch => slots.append(el('span', 'slot' + (level === 1 ? ' guide' : ''), level === 1 ? ch : '')));
@@ -547,7 +619,7 @@ const SCREENS = {
       busy = true;
       slots.classList.add('complete');
       later(() => { success(); sparkle($('.spell-pic', top), '✦', 12); say(`${word.w}! You spelled ${word.w}!`); }, 450);
-      if (learn(word.w)) later(() => toast(`🌱 ${word.e} ${word.w} is in your garden`), 1200);
+      if (learn(word.w)) later(() => toast(`🌱 ${word.w} is in your garden`), 1200);
       let levelled = false;
       if (!S.spellLevel) {
         if (wrong === 0) { streak++; if (streak >= 4 && level < 3) { streak = 0; level++; ST.lv.spell = level; saveST(); levelled = true; } }
@@ -597,7 +669,7 @@ const SCREENS = {
 
     function newWant() {
       wanted = pick(foods.filter(f => !wanted || f.w !== wanted.w));
-      want.innerHTML = `<span class="emoji" aria-hidden="true">${wanted.e}</span>${S.labels ? `<span class="label">${wanted.w}</span>` : ''}`;
+      want.innerHTML = `${pic(wanted)}${S.labels ? `<span class="label">${wanted.w}</span>` : ''}`;
       want.classList.remove('pop'); void want.offsetWidth; want.classList.add('pop');
       tray.innerHTML = '';
       shuffle([wanted, ...shuffle(foods.filter(f => f.w !== wanted.w)).slice(0, 3)]).forEach(f => tray.append(makeFood(f)));
@@ -616,7 +688,7 @@ const SCREENS = {
       say(f.w); chime(hash(f.w)); buzz();
       const r = b.getBoundingClientRect();
       const ghost = b.cloneNode(true);
-      ghost.classList.add('ghost');
+      ghost.classList.add('drag-ghost');
       ghost.style.width = r.width + 'px'; ghost.style.height = r.height + 'px';
       place(ghost, e.clientX, e.clientY);
       document.body.append(ghost);
@@ -684,7 +756,7 @@ const SCREENS = {
       if (pond.querySelectorAll('.bubble:not(.popping)').length >= MAX) return;
       const w = pick(pool), size = Math.round(rand(110, 170));
       const W = pond.clientWidth, H = pond.clientHeight;
-      const b = el('div', 'bubble k-' + w.k, `<span class="emoji" aria-hidden="true">${w.e}</span>`);
+      const b = el('div', 'bubble k-' + w.k, pic(w));
       b.setAttribute('role', 'button'); b.setAttribute('aria-label', w.w);
       b.style.width = b.style.height = size + 'px';
       b.style.setProperty('--size', size + 'px');
@@ -712,7 +784,7 @@ const SCREENS = {
       b.style.transform = (tf === 'none' ? '' : tf + ' ') + 'scale(1.45)';
       popSound(); later(() => chime(hash(w.w)), 90); buzz(18);
       say(w.w); countHeard(w.w);
-      const fw = el('div', 'float-word', S.labels ? w.w : w.e);
+      const fw = el('div', 'float-word', S.labels ? w.w : pic(w));
       fw.style.left = (r.left - pr.left + r.width / 2) + 'px';
       fw.style.top = (r.top - pr.top + r.height / 2) + 'px';
       pond.append(fw);
@@ -753,7 +825,7 @@ const SCREENS = {
     function renderStrip() {
       strip.innerHTML = '';
       if (!words.length) { strip.append(el('span', 'placeholder', 'Touch pictures to make a sentence')); return; }
-      words.forEach(w => strip.append(el('span', 'chip k-' + w.k, `<span class="emoji" aria-hidden="true">${w.e}</span>${S.labels ? `<span class="label">${w.w}</span>` : ''}`)));
+      words.forEach(w => strip.append(el('span', 'chip k-' + w.k, `${pic(w)}${S.labels ? `<span class="label">${w.w}</span>` : ''}`)));
       strip.scrollLeft = strip.scrollWidth;
     }
     function add(w, node, e) {
@@ -778,7 +850,7 @@ const SCREENS = {
       if (cur === RECENT) {
         if (!ST.recent.length) { grid.append(el('p', 'empty-note', 'Sentences you say will appear here.')); return; }
         ST.recent.forEach(r => {
-          const c = el('button', 'card sentence-card', `<span class="emojis">${r.items.map(i => i.e).join('')}</span><span class="label">${r.text}</span>`);
+          const c = el('button', 'card sentence-card', `<span class="emojis">${r.items.map(i => pic(ALL_WORDS.find(x => x.w === i.w) || i)).join('')}</span><span class="label">${r.text}</span>`);
           c.addEventListener('click', e => { if (guard(c)) return; ripple(c, e); words = r.items.slice(); renderStrip(); speakAll(); });
           grid.append(c);
         });
@@ -851,6 +923,26 @@ function openSettings() {
   nameIn.oninput = () => { S.name = nameIn.value.trim(); saveS(); };
   p.append(row("Child's name (shown on the home screen)", nameIn));
 
+  p.append(el('h3', '', 'My words'));
+  p.append(el('p', 'sub', 'Add the words that matter in her life — her cup, her dog, Nana, the park — with a photo and your own voice. They join the games straight away and stay on this device only.'));
+  const mineList = el('div', 'mine-list');
+  const addBtn = el('button', 'btn', '+ Add a word');
+  addBtn.onclick = () => openWordEditor(null, renderMine);
+  p.append(mineList, addBtn);
+  function renderMine() {
+    mineList.innerHTML = '';
+    ALL_WORDS.filter(x => x.custom).forEach(x => {
+      const r = el('div', 'mine-row');
+      const cat = VOCAB.find(c => c.id === x.cat);
+      r.innerHTML = `<span class="mine-pic">${pic(x)}</span><span class="mine-w"><b>${x.w}</b><small>${cat.icon} ${cat.label}${x.audio ? ' · 🎙️ your voice' : ''}</small></span>`;
+      const ed = el('button', 'btn ghost', 'Edit');
+      ed.onclick = () => openWordEditor(CUSTOM.find(c => c.id === x.id), renderMine);
+      r.append(ed);
+      mineList.append(r);
+    });
+  }
+  renderMine();
+
   p.append(el('h3', '', 'Sound & voice'));
   p.append(row('Sound volume', range('volume', 0, 1, 0.05)));
   p.append(row('Speak words', toggle('voice')));
@@ -915,6 +1007,121 @@ function openSettings() {
   p.append(actions);
 }
 
+// Add or edit one of "my words": the word, a photo or emoji, a group, and an optional recording.
+function openWordEditor(rec, onDone) {
+  const o = el('div', 'overlay settings-wrap');
+  const p = el('div', 'panel editor');
+  o.append(p); document.body.append(o);
+  let img = rec ? rec.img || null : null, audio = rec ? rec.audio || null : null;
+  let previewUrl = null, mr = null, stream = null;
+
+  p.append(el('h2', '', rec ? 'Edit word' : 'Add a word'));
+  const row = (label, control) => { const r = el('div', 'row'); r.append(el('span', '', label), control); return r; };
+
+  const wordIn = el('input');
+  Object.assign(wordIn, { type: 'text', value: rec ? rec.w : '', placeholder: 'e.g. Nana, my cup, swing', maxLength: 30 });
+  p.append(row('Word', wordIn));
+
+  // Picture: a photo (camera or gallery on a tablet) or an emoji.
+  const preview = el('div', 'editor-pic');
+  const fileIn = el('input'); Object.assign(fileIn, { type: 'file', accept: 'image/*' }); fileIn.hidden = true;
+  const photoBtn = el('button', 'btn ghost', '📷 Photo');
+  const emojiIn = el('input');
+  Object.assign(emojiIn, { type: 'text', value: rec ? rec.e || '' : '', placeholder: 'or an emoji 🐻', maxLength: 8 });
+  emojiIn.className = 'emoji-in';
+  const clearPic = el('button', 'btn ghost', 'Remove photo');
+  const picCtl = el('div', 'editor-pic-ctl');
+  picCtl.append(photoBtn, emojiIn, clearPic, fileIn);
+  const picRow = el('div', 'editor-pic-row'); picRow.append(preview, picCtl);
+  p.append(el('div', 'row-label', 'Picture'), picRow);
+  function showPic() {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = img ? URL.createObjectURL(img) : null;
+    preview.innerHTML = previewUrl ? `<img src="${previewUrl}" alt="">` : `<span>${emojiIn.value || '⭐'}</span>`;
+    clearPic.hidden = !img;
+  }
+  photoBtn.onclick = () => fileIn.click();
+  fileIn.onchange = async () => {
+    const f = fileIn.files[0]; if (!f) return;
+    try { img = await shrinkImage(f); showPic(); } catch { alert('Sorry, that picture could not be opened.'); }
+  };
+  emojiIn.oninput = showPic;
+  clearPic.onclick = () => { img = null; showPic(); };
+  showPic();
+
+  const catSel = el('select');
+  catSel.innerHTML = VOCAB.filter(c => c.id !== 'core').map(c => `<option value="${c.id}"${(rec ? rec.cat : 'mine') === c.id ? ' selected' : ''}>${c.icon} ${c.label}</option>`).join('');
+  p.append(row('Group', catSel));
+
+  // Voice: record a grown-up saying the word. Played instead of the computer voice.
+  const recBtn = el('button', 'btn ghost', audio ? '🎙️ Record again' : '🎙️ Record');
+  const playBtn = el('button', 'btn ghost', '▶ Play');
+  const delAudio = el('button', 'btn ghost', 'Remove');
+  const status = el('span', 'rec-status', audio ? 'Your voice is saved.' : 'Optional: say the word in your own voice.');
+  const voiceCtl = el('div', 'editor-voice'); voiceCtl.append(recBtn, playBtn, delAudio);
+  p.append(el('div', 'row-label', 'Voice'), voiceCtl, status);
+  const syncAudio = () => { playBtn.hidden = delAudio.hidden = !audio; };
+  syncAudio();
+  if (!(navigator.mediaDevices && window.MediaRecorder)) { recBtn.disabled = true; status.textContent = 'Recording is not available in this browser.'; }
+  recBtn.onclick = async () => {
+    if (mr && mr.state === 'recording') { mr.stop(); return; }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch { status.textContent = 'Microphone not allowed. You can allow it in the browser settings.'; return; }
+    const chunks = [];
+    mr = new MediaRecorder(stream);
+    mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    mr.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      audio = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+      recBtn.textContent = '🎙️ Record again'; status.textContent = 'Got it! Press Play to listen.';
+      syncAudio();
+    };
+    mr.start();
+    recBtn.textContent = '■ Stop'; status.textContent = 'Recording… say the word now.';
+    setTimeout(() => { if (mr && mr.state === 'recording') mr.stop(); }, 4000);   // short and sweet
+  };
+  playBtn.onclick = () => { if (audio) { const a = new Audio(URL.createObjectURL(audio)); a.play().catch(() => {}); } };
+  delAudio.onclick = () => { audio = null; status.textContent = 'Recording removed.'; syncAudio(); };
+
+  const actions = el('div', 'actions');
+  const left = el('div', 'actions-left');
+  if (rec) {
+    const del = el('button', 'btn ghost danger', 'Delete word');
+    del.onclick = async () => {
+      if (!confirm(`Delete "${rec.w}"? This cannot be undone.`)) return;
+      await DB.del(rec.id); await loadCustom(); close(); onDone && onDone();
+    };
+    left.append(del);
+  }
+  const cancel = el('button', 'btn ghost', 'Cancel');
+  const save = el('button', 'btn', 'Save');
+  const right = el('div', 'actions-left'); right.append(cancel, save);
+  actions.append(left, right);
+  p.append(actions);
+
+  function close() {
+    if (mr && mr.state === 'recording') mr.stop();
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    o.remove();
+  }
+  cancel.onclick = close;
+  save.onclick = async () => {
+    const w = wordIn.value.replace(/[<>&"]/g, '').trim();
+    if (!w) { wordIn.focus(); wordIn.classList.add('need'); return; }
+    const record = {
+      id: rec ? rec.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      w, e: emojiIn.value.trim() || (img ? '' : '⭐'), cat: catSel.value, img, audio,
+      created: rec ? rec.created : Date.now(),
+    };
+    try { await DB.put(record); }
+    catch { alert('Sorry, this device would not save the word. It may be out of space.'); return; }
+    await loadCustom();
+    close(); onDone && onDone();
+    toast(`💖 ${w} added`);
+  };
+  setTimeout(() => wordIn.focus(), 50);
+}
+
 function applySettings() {
   document.body.classList.toggle('theme-dim', S.theme === 'dim');
   document.body.classList.toggle('reduce-motion', !!S.reduceMotion);
@@ -927,6 +1134,7 @@ document.addEventListener('pointerdown', () => audio(), { once: true });   // br
 document.addEventListener('contextmenu', e => e.preventDefault());          // no long-press menus
 applySettings();
 go('home');
+loadCustom().then(() => { if (CUSTOM.length && !document.querySelector('.overlay')) go(current); });
 // Offline support (network-first, so updates always show when online).
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

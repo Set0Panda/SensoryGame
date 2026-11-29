@@ -34,6 +34,19 @@ Find It and Spell It are set to **Automatic** by default. After 5 first-touch an
 - **Repeat-tap friendly.** Fast repeated taps are slowed down, so the voice doesn't stutter.
 - **Grown-up gate.** Settings open only when the ⚙️ button is **held for 2 seconds**, so children don't change them by accident.
 
+## Add your own words
+
+In grown-up settings (hold ⚙️ for 2 seconds) → **My words** → **+ Add a word**:
+
+- **Word:** anything, e.g. *Nana*, *my cup*, *swing*, *Biscuit the dog*
+- **Picture:** take a photo or pick one from the gallery, or type an emoji. Photos are shrunk to save space.
+- **Group:** *My Words* (default) or any other group, e.g. *People* or *Food*
+- **Voice:** tap 🎙️ **Record** and say the word (up to 4 seconds). Your recording then plays instead of the computer voice, everywhere in the game.
+
+Your words appear straight away in Talk, Look & Listen, Find It, Bubbles and My Garden, and in Spell It if they are a single word with only letters. Food words also appear in Feed Me. Photos and recordings stay on this device only (in the browser's storage). They are not uploaded anywhere.
+
+Children usually learn faster from photos of their own things and a familiar voice than from emoji and a computer voice.
+
 ## Grown-up settings
 
 - The child's name (the home screen becomes "Mia's Garden")
@@ -65,6 +78,6 @@ Then open http://localhost:8124. On a tablet, use **Add to Home Screen** to get 
 
 ## Ideas for next steps
 
-- Record the family's own voice and photos (a real "our cup" or "our dog" generalises better than an emoji)
+- Back up and restore *My words* to a file, so they can move to a new tablet
 - A first/then visual schedule, and more word groups (people, places, body parts, colours)
 - A Capacitor or TWA wrapper for app-store builds on Android and iPad

@@ -295,9 +295,9 @@ body.upper .word-card .label, body.upper .prompt.big-word b, body.upper .slot, b
 .tray { display: flex; justify-content: center; gap: 16px; padding: 8px 18px 26px; flex: 0 0 auto; flex-wrap: wrap; }
 .tray .food { width: clamp(104px, 17vmin, 160px); touch-action: none; }
 .food.lifted { opacity: .25; }
-.ghost { position: fixed; z-index: 60; pointer-events: none; margin: 0; transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 14px 34px rgba(0,0,0,.2); }
-.ghost.fly { transition: left .45s ease-in, top .45s ease-in, transform .45s ease-in, opacity .45s; }
-.ghost.small { transform: translate(-50%, -50%) scale(.2); opacity: .6; }
+.drag-ghost { position: fixed; z-index: 60; pointer-events: none; margin: 0; transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 14px 34px rgba(0,0,0,.2); }
+.drag-ghost.fly { transition: left .45s ease-in, top .45s ease-in, transform .45s ease-in, opacity .45s; }
+.drag-ghost.small { transform: translate(-50%, -50%) scale(.2); opacity: .6; }
 
 /* ---------- talk (sentence builder) ---------- */
 .strip-wrap { display: flex; gap: 10px; padding: 0 18px 10px; align-items: stretch; flex: 0 0 auto; }
@@ -382,3 +382,41 @@ body.upper .word-card .label, body.upper .prompt.big-word b, body.upper .slot, b
 .reduce-motion .breath { animation: breathFade 8s ease-in-out infinite !important; }
 .reduce-motion .card.hint { box-shadow: 0 0 0 8px var(--accent), var(--shadow); }
 .reduce-motion .float-word { animation: none !important; }
+
+/* ---------- my words: photos and the editor ---------- */
+.pic { width: 64%; aspect-ratio: 1; object-fit: cover; border-radius: 16px; pointer-events: none; display: block; }
+.word-card .pic, .chip .pic { width: 46px; border-radius: 10px; }
+.chip .pic { width: 44px; }
+.core-card .pic { width: 40px; }
+.talk-grid .card .pic, .garden-grid .card .pic { width: 66%; }
+.prompt.big-pic .pic { width: clamp(90px, 15vmin, 140px); margin: 4px 0; }
+.want .pic { width: clamp(54px, 9vmin, 80px); }
+.bubble .pic { width: 62%; border-radius: 50%; }
+.float-word .pic { width: 60px; }
+.sentence-card .emojis .pic { display: inline-block; width: 34px; vertical-align: middle; margin: 0 2px; border-radius: 8px; }
+.spell-pic .pic { width: 80%; }
+
+.mine-list { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 12px; }
+.mine-row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.mine-pic { width: 52px; height: 52px; display: grid; place-items: center; font-size: 36px; flex: 0 0 auto; }
+.mine-pic .pic { width: 52px; border-radius: 10px; }
+.mine-w { flex: 1; display: flex; flex-direction: column; }
+.mine-w small { color: var(--soft); font-size: 14px; }
+.mine-row .btn { padding: 8px 14px; font-size: 15px; }
+
+.editor { width: min(560px, 94vw); }
+.row-label { font-size: 18px; margin: 16px 0 8px; }
+.editor-pic-row { display: flex; gap: 16px; align-items: center; }
+.editor-pic {
+  width: 120px; height: 120px; flex: 0 0 auto; border-radius: 22px; overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 6%, transparent); display: grid; place-items: center; font-size: 64px;
+}
+.editor-pic img { width: 100%; height: 100%; object-fit: cover; }
+.editor-pic-ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.panel input.emoji-in { width: 150px; }
+.editor-voice { display: flex; flex-wrap: wrap; gap: 10px; }
+.rec-status { display: block; color: var(--soft); font-size: 15px; margin-top: 8px; }
+.actions-left { display: flex; gap: 10px; }
+.btn.danger { color: #b5485a; border-color: #e7b3bd; }
+.panel input.need { border-color: #e48a9a; }
+.btn[hidden] { display: none; }
