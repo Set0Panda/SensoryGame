@@ -302,6 +302,31 @@ function card(word, { label = S.labels } = {}) {
   b.innerHTML = `${pic(word)}${label ? `<span class="label">${word.w}</span>` : ''}`;
   return b;
 }
+// Mix up letter tiles properly. A plain shuffle often leaves short words readable
+// ("cat" → "cta", or even "cat"), so try many shuffles and keep the most muddled one:
+// no letter in its own place, no pair of letters still side by side, and not simply backwards
+// ("walk" → "klaw"). 3-letter words always keep one pair, so the tiles are also scattered on screen.
+function muddle(letters, word) {
+  const score = arr => {
+    let s = 0;
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i] === word[i]) s += 2;                                     // letter in its own place
+      if (i < arr.length - 1) {
+        if (word.includes(arr[i] + arr[i + 1])) s += 1;                   // pair still in order
+        if (word.includes(arr[i + 1] + arr[i])) s += 1;                   // pair backwards
+      }
+    }
+    if (arr.join('') === [...word].reverse().join('')) s += 3;            // whole word backwards
+    return s;
+  };
+  let best = shuffle(letters), bestScore = score(best);
+  for (let t = 0; t < 150 && bestScore > 0; t++) {
+    const next = shuffle(letters), sc = score(next);
+    if (sc < bestScore) { best = next; bestScore = sc; }
+  }
+  return best;
+}
+
 // A card with only the written word (for reading practice).
 function wordCard(word) {
   const b = el('button', 'card word-card k-' + word.k, `<span class="label">${word.w}</span>`);
@@ -589,8 +614,11 @@ const SCREENS = {
         letters = letters.concat(extra);
       }
       tiles.innerHTML = '';
-      shuffle(letters).forEach(ch => {
+      muddle(letters, word.w).forEach(ch => {
         const t = el('button', 'tile-letter', ch);
+        // A little tilt and height change so the tiles look jumbled rather than in a neat line.
+        t.style.setProperty('--tilt', rand(-10, 10).toFixed(0) + 'deg');
+        t.style.setProperty('--lift', rand(-16, 16).toFixed(0) + 'px');
         t.onclick = e => tap(ch, t, e);
         tiles.append(t);
       });
